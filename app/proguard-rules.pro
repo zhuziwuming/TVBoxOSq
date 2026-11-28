@@ -189,11 +189,14 @@
 
 # 实体类
 #-keep class com.github.tvbox.osc.bean.** { *; }
+# 如果实体类中有内部类，也要保留
+-keep class com.github.tvbox.osc.bean.**$* { *; }
 # 保留字段名和方法名，防止反射失败
 -keepclassmembers class com.github.tvbox.osc.bean.** {
     <fields>;
     <methods>;
 }
+
 #CardView
 -keep class com.github.tvbox.osc.ui.tv.widget.card.**{*;}
 #ViewObj
@@ -230,7 +233,6 @@
 -dontwarn org.xmlpull.mxp1.**
 
 # 保留XStream核心类不被混淆，避免序列化运行时异常
--keep class com.thoughtworks.xstream.** { *; }
 -keep interface com.thoughtworks.xstream.** { *; }
 -dontobfuscate
 -dontoptimize
