@@ -790,18 +790,7 @@ public class SourceViewModel extends ViewModel {
     private AbsSortXml sortXml(MutableLiveData<AbsSortXml> result, String xml) {
         try {
             XStream xstream = new XStream(new DomDriver());//创建Xstram对象
-			xstream.allowTypes(new Class[]{
-				com.github.tvbox.osc.bean.AbsXml.class,
-				com.github.tvbox.osc.bean.AbsSortXml.class,
-				com.github.tvbox.osc.bean.AbsJson.class,
-				com.github.tvbox.osc.bean.AbsSortJson.class,
-				com.github.tvbox.osc.bean.Movie.class,
-				com.github.tvbox.osc.bean.MovieSort.class,
-				com.github.tvbox.osc.bean.SourceBean.class,
-				//com.github.tvbox.osc.bean.Video.class,      // 假设这是列表元素
-				//com.github.tvbox.osc.bean.Category.class,     // 假设有分类
-				// ... 确保所有可能出现在 JSON/XML 结构中的类都加在这里
-			});
+			xstream.addPermission(AnyTypePermission.ANY);
             xstream.autodetectAnnotations(true);
             xstream.processAnnotations(AbsSortXml.class);
             xstream.ignoreUnknownElements();
@@ -925,18 +914,7 @@ public class SourceViewModel extends ViewModel {
     private AbsXml xml(MutableLiveData<AbsXml> result, String xml, String sourceKey) {
         try {
             XStream xstream = new XStream(new DomDriver());//创建Xstram对象
-			xstream.allowTypes(new Class[]{
-				com.github.tvbox.osc.bean.AbsXml.class,
-				com.github.tvbox.osc.bean.AbsSortXml.class,
-				com.github.tvbox.osc.bean.AbsJson.class,
-				com.github.tvbox.osc.bean.AbsSortJson.class,
-				com.github.tvbox.osc.bean.Movie.class,
-				com.github.tvbox.osc.bean.MovieSort.class,
-				com.github.tvbox.osc.bean.SourceBean.class,
-				//com.github.tvbox.osc.bean.Video.class,      // 假设这是列表元素
-				//com.github.tvbox.osc.bean.Category.class,     // 假设有分类
-				// ... 确保所有可能出现在 JSON/XML 结构中的类都加在这里
-			});
+			xstream.addPermission(AnyTypePermission.ANY);
             xstream.autodetectAnnotations(true);
             xstream.processAnnotations(AbsXml.class);
             xstream.ignoreUnknownElements();
