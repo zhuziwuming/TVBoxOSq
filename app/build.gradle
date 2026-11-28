@@ -19,6 +19,7 @@ configurations.all {
         exclude group: 'cglib', module: 'cglib'
         exclude group: 'joda-time', module: 'joda-time'
 		force 'com.thoughtworks.xstream:xstream:1.4.15'
+		force 'com.google.code.gson:gson:2.8.7'
     }
 }
 
