@@ -234,5 +234,3 @@
 
 # 保留XStream核心类不被混淆，避免序列化运行时异常
 -keep interface com.thoughtworks.xstream.** { *; }
--dontobfuscate
--dontoptimize
