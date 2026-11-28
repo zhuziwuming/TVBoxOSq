@@ -732,7 +732,7 @@ public class VodController extends BaseController {
 	
 	// 音频图片显示，使用 @Subscribe 注解，声明接收movie.pic事件的方法
     @Subscribe(threadMode = ThreadMode.MAIN)
-    protected void onAudioEvent(AudioEvent event) {
+    public void onAudioEvent(AudioEvent event) {
         if (event.type == AudioEvent.TYPE_YINPIN_EVENT) { 			
             if (!TextUtils.isEmpty(event.videoPicUrl)) {
                 Picasso.get()
