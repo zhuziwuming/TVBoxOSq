@@ -33,7 +33,7 @@ import com.lzy.okgo.model.Response;
 import com.orhanobut.hawk.Hawk;
 import com.thoughtworks.xstream.XStream;
 import com.thoughtworks.xstream.io.xml.DomDriver;
-
+import com.thoughtworks.xstream.security.AnyTypePermission;
 import org.greenrobot.eventbus.EventBus;
 import org.json.JSONObject;
 
