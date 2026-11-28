@@ -18,6 +18,7 @@ configurations.all {
         exclude group: 'dom4j', module: 'dom4j'
         exclude group: 'cglib', module: 'cglib'
         exclude group: 'joda-time', module: 'joda-time'
+		force 'com.thoughtworks.xstream:xstream:1.4.15'
     }
 }
 
