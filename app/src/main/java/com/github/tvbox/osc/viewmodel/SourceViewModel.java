@@ -33,7 +33,7 @@ import com.lzy.okgo.model.Response;
 import com.orhanobut.hawk.Hawk;
 import com.thoughtworks.xstream.XStream;
 import com.thoughtworks.xstream.io.xml.DomDriver;
-import com.thoughtworks.xstream.security.AnyTypePermission;
+//import com.thoughtworks.xstream.security.AnyTypePermission;
 import org.greenrobot.eventbus.EventBus;
 import org.json.JSONObject;
 
@@ -790,7 +790,7 @@ public class SourceViewModel extends ViewModel {
     private AbsSortXml sortXml(MutableLiveData<AbsSortXml> result, String xml) {
         try {
             XStream xstream = new XStream(new DomDriver());//创建Xstram对象
-			xstream.addPermission(AnyTypePermission.ANY);
+			//xstream.addPermission(AnyTypePermission.ANY);
             xstream.autodetectAnnotations(true);
             xstream.processAnnotations(AbsSortXml.class);
             xstream.ignoreUnknownElements();
@@ -914,7 +914,7 @@ public class SourceViewModel extends ViewModel {
     private AbsXml xml(MutableLiveData<AbsXml> result, String xml, String sourceKey) {
         try {
             XStream xstream = new XStream(new DomDriver());//创建Xstram对象
-			xstream.addPermission(AnyTypePermission.ANY);
+			//xstream.addPermission(AnyTypePermission.ANY);
             xstream.autodetectAnnotations(true);
             xstream.processAnnotations(AbsXml.class);
             xstream.ignoreUnknownElements();
