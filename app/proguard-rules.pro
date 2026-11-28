@@ -189,6 +189,11 @@
 
 # 实体类
 #-keep class com.github.tvbox.osc.bean.** { *; }
+# 保留字段名和方法名，防止反射失败
+-keepclassmembers class com.github.tvbox.osc.bean.** {
+    <fields>;
+    <methods>;
+}
 #CardView
 -keep class com.github.tvbox.osc.ui.tv.widget.card.**{*;}
 #ViewObj
