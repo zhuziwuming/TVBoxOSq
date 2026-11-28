@@ -145,6 +145,7 @@ dependencies {
         exclude group: 'kxml2',   module: 'kxml2'
         exclude group: 'net.sf.kxml', module: 'kxml2'		
     }
+	implementation 'org.codehaus.jettison:jettison:1.5.4'
     implementation 'org.greenrobot:eventbus:3.2.0'
     implementation 'com.orhanobut:hawk:2.0.1'
 

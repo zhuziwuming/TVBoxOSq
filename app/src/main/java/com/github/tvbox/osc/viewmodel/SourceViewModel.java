@@ -33,6 +33,7 @@ import com.lzy.okgo.model.Response;
 import com.orhanobut.hawk.Hawk;
 import com.thoughtworks.xstream.XStream;
 import com.thoughtworks.xstream.io.xml.DomDriver;
+import com.thoughtworks.xstream.io.json.JettisonMappedXmlDriver;
 import com.thoughtworks.xstream.security.AnyTypePermission;
 import org.greenrobot.eventbus.EventBus;
 import org.json.JSONObject;
@@ -788,23 +789,56 @@ public class SourceViewModel extends ViewModel {
     }
 
     private AbsSortXml sortXml(MutableLiveData<AbsSortXml> result, String xml) {
-        try {
-            XStream xstream = new XStream(new DomDriver());//创建Xstram对象
-			xstream.addPermission(AnyTypePermission.ANY);
-            xstream.autodetectAnnotations(true);
-            xstream.processAnnotations(AbsSortXml.class);
-            xstream.ignoreUnknownElements();
-            AbsSortXml data = (AbsSortXml) xstream.fromXML(xml);
+    if (xml == null || xml.isEmpty()) {
+        return null;
+    }
+
+    try {
+        XStream xstream;
+        // 去除首尾空白，防止空格干扰判断
+        String trimmedXml = xml.trim();
+
+        // 判断数据格式：JSON 以 { 或 [ 开头，XML 以 < 开头
+        if (trimmedXml.startsWith("{") || trimmedXml.startsWith("[")) {
+            // JSON 数据使用 Jettison 驱动
+            xstream = new XStream(new JettisonMappedXmlDriver());
+        } else {
+            // XML 数据使用 Dom 驱动
+            xstream = new XStream(new DomDriver());
+        }
+
+        // 安全配置：允许所有类型反序列化（适配 1.4.18+ 版本，1.4.15 加了也没坏处）
+        xstream.addPermission(AnyTypePermission.ANY);
+        
+        // 启用注解自动检测
+        xstream.autodetectAnnotations(true);
+        
+        // 处理指定类的注解（可选，autodetectAnnotations 通常已足够，但保留也无妨）
+        xstream.processAnnotations(AbsSortXml.class);
+        
+        // 忽略未知的字段，防止因接口字段多余导致报错
+        xstream.ignoreUnknownElements();
+
+        // 执行解析
+        AbsSortXml data = (AbsSortXml) xstream.fromXML(trimmedXml);
+
+        // 空指针保护：防止 data 或 classes 为 null
+        if (data != null && data.classes != null && data.classes.sortList != null) {
             for (MovieSort.SortData sort : data.classes.sortList) {
                 if (sort.filters == null) {
                     sort.filters = new ArrayList<>();
                 }
             }
-            return data;
-        } catch (Exception e) {
-            return null;
         }
+
+        return data;
+
+    } catch (Exception e) {
+        // 建议打印日志，方便排查具体是哪个字段解析失败
+        e.printStackTrace(); 
+        return null;
     }
+}
 
     private void absXml(AbsXml data, String sourceKey) {
         if (data.movie != null && data.movie.videoList != null) {
@@ -912,43 +946,82 @@ public class SourceViewModel extends ViewModel {
     }
 
     private AbsXml xml(MutableLiveData<AbsXml> result, String xml, String sourceKey) {
-        try {
-            XStream xstream = new XStream(new DomDriver());//创建Xstram对象
-			xstream.addPermission(AnyTypePermission.ANY);
-            xstream.autodetectAnnotations(true);
-            xstream.processAnnotations(AbsXml.class);
-            xstream.ignoreUnknownElements();
-            if (xml.contains("<year></year>")) {
-                xml = xml.replace("<year></year>", "<year>0</year>");
+    if (xml == null || xml.isEmpty()) {
+        handleEmptyResult(result);
+        return null;
+    }
+
+    try {
+        XStream xstream;
+        // 去除首尾空白，防止空格干扰判断
+        String trimmedXml = xml.trim();
+
+        // 1. 动态判断数据格式：JSON 以 { 或 [ 开头，XML 以 < 开头
+        if (trimmedXml.startsWith("{") || trimmedXml.startsWith("[")) {
+            // JSON 数据使用 Jettison 驱动
+            xstream = new XStream(new JettisonMappedXmlDriver());
+        } else {
+            // XML 数据使用 Dom 驱动
+            xstream = new XStream(new DomDriver());
+            
+            // 2. 仅在 XML 模式下执行原有的字符串替换修复逻辑
+            // JSON 模式下通常不需要这种针对 XML 标签的替换，且可能破坏 JSON 结构
+            if (trimmedXml.contains("<year></year>")) {
+                trimmedXml = trimmedXml.replace("<year></year>", "<year>0</year>");
             }
-            if (xml.contains("<state></state>")) {
-                xml = xml.replace("<state></state>", "<state>0</state>");
+            if (trimmedXml.contains("<state></state>")) {
+                trimmedXml = trimmedXml.replace("<state></state>", "<state>0</state>");
             }
-            AbsXml data = (AbsXml) xstream.fromXML(xml);
+        }
+
+        // 3. 安全配置与初始化
+        xstream.addPermission(AnyTypePermission.ANY);
+        xstream.autodetectAnnotations(true);
+        xstream.processAnnotations(AbsXml.class);
+        xstream.ignoreUnknownElements();
+
+        // 4. 执行解析
+        AbsXml data = (AbsXml) xstream.fromXML(trimmedXml);
+
+        // 5. 后续业务逻辑
+        if (data != null) {
             absXml(data, sourceKey);
+            
             if (searchResult == result) {
                 EventBus.getDefault().post(new RefreshEvent(RefreshEvent.TYPE_SEARCH_RESULT, data));
             } else if (quickSearchResult == result) {
                 EventBus.getDefault().post(new RefreshEvent(RefreshEvent.TYPE_QUICK_SEARCH_RESULT, data));
             } else if (result != null) {
                 if (result == detailResult) {
-                    checkThunder(data,0);
+                    checkThunder(data, 0);
                 } else {
                     result.postValue(data);
                 }
             }
-            return data;
-        } catch (Exception e) {
-            if (searchResult == result) {
-                EventBus.getDefault().post(new RefreshEvent(RefreshEvent.TYPE_SEARCH_RESULT, null));
-            } else if (quickSearchResult == result) {
-                EventBus.getDefault().post(new RefreshEvent(RefreshEvent.TYPE_QUICK_SEARCH_RESULT, null));
-            } else if (result != null) {
-                result.postValue(null);
-            }
-            return null;
+        } else {
+            // 解析成功但对象为 null 的情况
+            handleEmptyResult(result);
         }
+
+        return data;
+
+    } catch (Exception e) {
+        e.printStackTrace(); // 建议保留日志以便排查
+        handleEmptyResult(result);
+        return null;
     }
+}
+
+// 提取一个辅助方法来处理空结果，保持代码整洁
+private void handleEmptyResult(MutableLiveData<AbsXml> result) {
+    if (searchResult == result) {
+        EventBus.getDefault().post(new RefreshEvent(RefreshEvent.TYPE_SEARCH_RESULT, null));
+    } else if (quickSearchResult == result) {
+        EventBus.getDefault().post(new RefreshEvent(RefreshEvent.TYPE_QUICK_SEARCH_RESULT, null));
+    } else if (result != null) {
+        result.postValue(null);
+    }
+}
 
     private AbsXml json(MutableLiveData<AbsXml> result, String json, String sourceKey) {
         try {
