@@ -788,23 +788,69 @@ public class SourceViewModel extends ViewModel {
     }
 
     private AbsSortXml sortXml(MutableLiveData<AbsSortXml> result, String xml) {
-        try {
-            XStream xstream = new XStream(new DomDriver());//创建Xstram对象
-			xstream.addPermission(AnyTypePermission.ANY);
-            xstream.autodetectAnnotations(true);
-            xstream.processAnnotations(AbsSortXml.class);
-            xstream.ignoreUnknownElements();
-            AbsSortXml data = (AbsSortXml) xstream.fromXML(xml);
+    if (xml == null || xml.isEmpty()) {
+        return null;
+    }
+
+    try {
+        XStream xstream;
+        // 去除首尾空格后判断第一个字符
+        String trimmedXml = xml.trim();
+        
+        if (trimmedXml.startsWith("{") || trimmedXml.startsWith("[")) {
+            // 是 JSON，必须用 Jettison 驱动
+            xstream = new XStream(new JettisonMappedXmlDriver());
+        } else {
+            // 是 XML，用 Dom 驱动
+            xstream = new XStream(new DomDriver());
+        }
+
+        // 允许所有类型（解决安全拦截）
+        xstream.addPermission(AnyTypePermission.ANY);
+        
+        // 自动检测注解
+        xstream.autodetectAnnotations(true);
+        
+        // 注册根类别名（可选，但推荐显式注册以防万一）
+        xstream.processAnnotations(AbsSortXml.class);
+        
+        // 忽略未知元素
+        xstream.ignoreUnknownElements();
+
+        // 【关键调试】打印即将解析的数据前100个字符，确认格式
+        android.util.Log.d("XSTREAM_DEBUG", "Parsing data start: " + trimmedXml.substring(0, Math.min(100, trimmedXml.length())));
+
+        AbsSortXml data = (AbsSortXml) xstream.fromXML(xml);
+
+        // 【关键调试】检查解析结果
+        if (data == null) {
+            android.util.Log.e("XSTREAM_ERROR", "Parsed data is NULL");
+        } else if (data.classes == null) {
+            android.util.Log.e("XSTREAM_ERROR", "Parsed data.classes is NULL");
+        } else if (data.classes.sortList == null) {
+            android.util.Log.e("XSTREAM_ERROR", "Parsed data.classes.sortList is NULL");
+        } else {
+            android.util.Log.d("XSTREAM_DEBUG", "Success! List size: " + data.classes.sortList.size());
+        }
+
+        // 业务逻辑：初始化 filters
+        if (data != null && data.classes != null && data.classes.sortList != null) {
             for (MovieSort.SortData sort : data.classes.sortList) {
                 if (sort.filters == null) {
                     sort.filters = new ArrayList<>();
                 }
             }
-            return data;
-        } catch (Exception e) {
-            return null;
         }
+
+        return data;
+
+    } catch (Exception e) {
+        // 【关键】务必打印异常堆栈，不要只返回 null
+        e.printStackTrace(); 
+        android.util.Log.e("XSTREAM_ERROR", "Parse Exception: " + e.getMessage());
+        return null;
     }
+}
 
     private void absXml(AbsXml data, String sourceKey) {
         if (data.movie != null && data.movie.videoList != null) {
