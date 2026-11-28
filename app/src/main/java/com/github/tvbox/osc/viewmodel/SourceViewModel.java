@@ -798,8 +798,8 @@ public class SourceViewModel extends ViewModel {
 				com.github.tvbox.osc.bean.Movie.class,
 				com.github.tvbox.osc.bean.MovieSort.class,
 				com.github.tvbox.osc.bean.SourceBean.class,
-				com.github.tvbox.osc.bean.Video.class,      // 假设这是列表元素
-				com.github.tvbox.osc.bean.Category.class,     // 假设有分类
+				//com.github.tvbox.osc.bean.Video.class,      // 假设这是列表元素
+				//com.github.tvbox.osc.bean.Category.class,     // 假设有分类
 				// ... 确保所有可能出现在 JSON/XML 结构中的类都加在这里
 			});
             xstream.autodetectAnnotations(true);
@@ -933,8 +933,8 @@ public class SourceViewModel extends ViewModel {
 				com.github.tvbox.osc.bean.Movie.class,
 				com.github.tvbox.osc.bean.MovieSort.class,
 				com.github.tvbox.osc.bean.SourceBean.class,
-				com.github.tvbox.osc.bean.Video.class,      // 假设这是列表元素
-				com.github.tvbox.osc.bean.Category.class,     // 假设有分类
+				//com.github.tvbox.osc.bean.Video.class,      // 假设这是列表元素
+				//com.github.tvbox.osc.bean.Category.class,     // 假设有分类
 				// ... 确保所有可能出现在 JSON/XML 结构中的类都加在这里
 			});
             xstream.autodetectAnnotations(true);
